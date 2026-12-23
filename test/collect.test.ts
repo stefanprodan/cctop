@@ -383,6 +383,21 @@ describe("transcript entry parsing", () => {
     expect(side.prompt).toBeUndefined();
   });
 
+  // after /compact the newest user text is the harness's own summary; the scan
+  // has to carry on past it to what the user last typed
+  test("looks past a compaction summary for the prompt", () => {
+    const d: { prompt?: string } = {};
+    __test.noteEntry(
+      d,
+      user("This session is being continued from a previous conversation", {
+        isCompactSummary: true,
+      }),
+    );
+    expect(d.prompt).toBeUndefined();
+    __test.noteEntry(d, user("fix the bug"));
+    expect(d.prompt).toBe("fix the bug");
+  });
+
   test("reads git branch and signals completion once all fields are set", () => {
     const d: Record<string, unknown> = {};
     expect(
@@ -1728,7 +1743,16 @@ describe("claude process identification", () => {
   // wears whatever transcript its cwd last touched — which is how `claude
   // agents` rendered as a background session whose name failed to resolve.
   test("rejects the job-control clients for background sessions", () => {
-    for (const sub of ["agents", "attach", "logs", "stop"]) {
+    for (const sub of [
+      "agents",
+      "attach",
+      "kill",
+      "logs",
+      "remote-control",
+      "respawn",
+      "rm",
+      "stop",
+    ]) {
       expect(__test.isClaudeProc(proc("claude", null, sub))).toBe(false);
       expect(isClaudeHelper(proc("claude", null, sub))).toBe(true);
     }
@@ -1738,14 +1762,17 @@ describe("claude process identification", () => {
   // exit without ever opening a session.
   test("rejects the management subcommands", () => {
     const subs = [
+      "accept-program",
       "auth",
       "auto-mode",
       "doctor",
       "gateway",
+      "import",
       "install",
       "plugin",
       "plugins",
       "project",
+      "purge",
       "setup-token",
       "ultrareview",
       "update",

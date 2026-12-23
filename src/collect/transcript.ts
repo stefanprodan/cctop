@@ -90,7 +90,14 @@ export function noteEntry(details: Details, e: any) {
     // text snippet; may be null for an empty turn, which leaves it unset
     details.lastTurn = describeAssistant(e.message) ?? undefined;
   }
-  if (!details.prompt && e.type === "user" && !e.isMeta && !e.isSidechain) {
+  // a compaction summary is a user entry the harness wrote, not a prompt
+  if (
+    !details.prompt &&
+    e.type === "user" &&
+    !e.isMeta &&
+    !e.isSidechain &&
+    !e.isCompactSummary
+  ) {
     let text = firstText(e.message?.content);
     if (text) {
       // slash commands arrive wrapped in <command-name>/<command-args>

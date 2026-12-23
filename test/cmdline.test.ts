@@ -98,6 +98,13 @@ describe("command line parsing (parseCommand)", () => {
     ).toEqual({ name: "chrome", sub: null });
   });
 
+  // login(1) starts a login shell with a dash on argv[0]; the name has to come
+  // out as the plain shell for hostApp and the sub-process tree to see through it
+  test("strips the login-shell dash", () => {
+    expect(parseCommand(["-bash"])).toEqual({ name: "bash", sub: null });
+    expect(parseCommand(["-/bin/zsh"])).toEqual({ name: "zsh", sub: null });
+  });
+
   // the flag cut is " -", not the first space: a macOS bundle binary may
   // carry a space in its own basename and must keep it
   test("keeps a spaced binary name intact", () => {

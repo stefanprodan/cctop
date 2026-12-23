@@ -20,12 +20,11 @@ import type { Proc } from "../proc.ts";
 //
 // The subcommand is what tells them apart. `bg-` stays a prefix rather than a
 // list so a helper added later is excluded by default; the rest is what
-// `claude --help` prints, plus the job-control subcommands it omits
-// (`agents`/`attach`/`logs`/`stop`, advertised by `claude --bg`) — refresh it
-// from there. A session is bare `claude`, takes flags (`claude -p …`), or takes
-// a prompt. A prompt that is one bare word ("claude doctor") is the only
-// collision, and costs nothing: every session — interactive, `--bg`, headless
-// `-p` — writes ~/.claude/sessions/<pid>.json, so candidate selection admits it
+// `claude --help` prints, plus the ones it omits (`daemon`, `remote-control`) —
+// refresh it from there. A session is bare `claude`, takes flags
+// (`claude -p …`), or takes a prompt. A prompt that is one bare word ("claude
+// doctor") is the only collision, and costs nothing: every session —
+// interactive, `--bg`, headless `-p` — writes ~/.claude/sessions/<pid>.json, so candidate selection admits it
 // through the registry anyway.
 //
 // Both halves matter. The subcommand alone is not Claude's — plenty of CLIs take
@@ -33,6 +32,7 @@ import type { Proc } from "../proc.ts";
 // running one. The orphan-port scan runs this over the whole process table;
 // without the executable half it would hide someone else's `mcp` server.
 const CLAUDE_COMMANDS = new Set([
+  "accept-program",
   "agents",
   "attach",
   "auth",
@@ -40,12 +40,18 @@ const CLAUDE_COMMANDS = new Set([
   "daemon",
   "doctor",
   "gateway",
+  "import",
   "install",
+  "kill",
   "logs",
   "mcp",
   "plugin",
   "plugins",
   "project",
+  "purge",
+  "remote-control",
+  "respawn",
+  "rm",
   "setup-token",
   "stop",
   "ultrareview",
