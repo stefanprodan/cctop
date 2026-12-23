@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -27,6 +27,6 @@
     }
   },
   "files": {
-    "includes": ["**", "!bin/", "!*.bun-build", "!!.claude"]
+    "includes": ["**", "!bin/", "!**/*.md", "!*.bun-build", "!!.claude"]
   }
 }

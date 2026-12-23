@@ -66,8 +66,17 @@ export function parseCommand(argv: string[]): Command {
   // --app-id=…" — 78 chars into the HOST column); a space+dash starts flags,
   // never a program name, so cut there. Specifically " -", not the first
   // space: macOS bundle binaries legitimately hold one ("Google Chrome").
+  // A leading dash is how login(1) marks a login shell ("-bash"); left on, the
+  // shell is not recognized as one and HOST stops there instead of at the
+  // terminal that opened it.
   return {
-    name: cmd.split("/").pop()?.split(/ -/)[0]?.replace(/:$/, "") || null,
+    name:
+      cmd
+        .split("/")
+        .pop()
+        ?.split(/ -/)[0]
+        ?.replace(/^-/, "")
+        .replace(/:$/, "") || null,
     sub,
   };
 }
